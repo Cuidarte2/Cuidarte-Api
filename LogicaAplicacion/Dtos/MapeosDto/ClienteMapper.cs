@@ -13,36 +13,50 @@ namespace LogicaAplicacion.Dtos.MapeosDto
 {
 	public class ClienteMapper
 	{
-		public static Cliente FromDto(ClienteDto cDto)
-		{
-			Cliente cliente;
-			string responsablePago = string.IsNullOrWhiteSpace(cDto.responsablePago)
-				? "No"
-				: cDto.responsablePago;
-			if (cDto.suscripcion != null)
-			{
-				cliente = new Cliente(cDto.id, DateOnly.FromDateTime(cDto.fecha), new NombreCompleto(cDto.nombre, cDto.apellido), cDto.ci, DateOnly.FromDateTime(cDto.fechaNacimiento), cDto.direccion, new Telefono(cDto.telefono), new Telefono(cDto.celular),cDto.TipoPlanId, new Email(cDto.Email),responsablePago,cDto.responsablePagoId,cDto.formaPago,cDto.observaciones, SuscripcionMapper.FromDto(cDto.suscripcion));
-			}
-			else 
-			{ 
-				cliente = new Cliente(cDto.id, DateOnly.FromDateTime(cDto.fecha), new NombreCompleto(cDto.nombre, cDto.apellido), cDto.ci, DateOnly.FromDateTime(cDto.fechaNacimiento), cDto.direccion, new Telefono(cDto.telefono), new Telefono(cDto.celular), cDto.TipoPlanId, new Email(cDto.Email) ,responsablePago,cDto.responsablePagoId, cDto.formaPago, cDto.observaciones);
-			}
+        public static Cliente FromDto(ClienteDto cDto)
+        {
+            if (cDto.suscripcion != null)
+            {
+                return new Cliente(
+                    cDto.id,
+                    DateOnly.FromDateTime(cDto.fecha),
+                    new NombreCompleto(cDto.nombre, cDto.apellido),
+                    cDto.ci,
+                    DateOnly.FromDateTime(cDto.fechaNacimiento),
+                    cDto.direccion,
+                    new Telefono(cDto.telefono),
+                    new Telefono(cDto.celular),
+                    cDto.TipoPlanId,
+                    new Email(cDto.Email),
+                    cDto.responsablePago,
+                    cDto.formaPago,
+                    cDto.observaciones,
+                    SuscripcionMapper.FromDto(cDto.suscripcion)
+                );
+            }
 
-				return cliente;
-		}
+            return new Cliente(
+                cDto.id,
+                DateOnly.FromDateTime(cDto.fecha),
+                new NombreCompleto(cDto.nombre, cDto.apellido),
+                cDto.ci,
+                DateOnly.FromDateTime(cDto.fechaNacimiento),
+                cDto.direccion,
+                new Telefono(cDto.telefono),
+                new Telefono(cDto.celular),
+                cDto.TipoPlanId,
+                new Email(cDto.Email),
+                cDto.responsablePago,
+                cDto.formaPago,
+                cDto.observaciones
+            );
+        }
 
-		public static ClienteDto ToDto(Cliente cliente)
+        public static ClienteDto ToDto(Cliente cliente)
 		{
 			ClienteDto clienteDto;
 			if (cliente.Suscripcion != null)
 			{
-<<<<<<< Updated upstream
-			 clienteDto = new ClienteDto(cliente.Id, cliente.Fecha.ToDateTime(TimeOnly.MinValue),cliente.NombreCompleto.Nombre, cliente.NombreCompleto.Apellido,cliente.CI, cliente.Email.Value, cliente.FechaNacimiento.ToDateTime(TimeOnly.MinValue), cliente.Direccion, cliente.Telefono.Value,cliente.Celular.Value ,cliente.ResponsablePago,cliente.ResponsablePagoId,null ,cliente.FormaPago, cliente.Observaciones, cliente.TipoPlanId,SuscripcionMapper.ToDto(cliente.Suscripcion), ServicioMapper.ToListaDto(cliente.ServiciosDisponibles));
-			}
-			else
-			{
-				clienteDto = new ClienteDto(cliente.Id, cliente.Fecha.ToDateTime(TimeOnly.MinValue),  cliente.NombreCompleto.Nombre, cliente.NombreCompleto.Apellido, cliente.CI, cliente.Email.Value, cliente.FechaNacimiento.ToDateTime(TimeOnly.MinValue), cliente.Direccion, cliente.Telefono.Value, cliente.Celular.Value, cliente.ResponsablePago,cliente.ResponsablePagoId,null, cliente.FormaPago, cliente.Observaciones, cliente.TipoPlanId,null, ServicioMapper.ToListaDto(cliente.ServiciosDisponibles));
-=======
 			 clienteDto = new ClienteDto(
                 cliente.Id,
                 cliente.Fecha.ToDateTime(TimeOnly.MinValue),
@@ -86,7 +100,6 @@ namespace LogicaAplicacion.Dtos.MapeosDto
             null,
             ServicioMapper.ToListaDto(cliente.ServiciosDisponibles)
         );
->>>>>>> Stashed changes
 			}
 
 				return clienteDto;

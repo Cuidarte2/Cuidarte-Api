@@ -26,7 +26,8 @@ namespace LogicaNegocio.Entidades
 
 		public PlanDestino Destino { get; set; }
 
-		public bool Eliminado { get; set; }
+		public CategoriaPlan categoria { get; set; }
+        public bool Eliminado { get; set; }
 
 
 		public TipoPlan()

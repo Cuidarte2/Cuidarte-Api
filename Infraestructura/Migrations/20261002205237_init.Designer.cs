@@ -12,15 +12,15 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infraestructura.Migrations
 {
     [DbContext(typeof(CuidarteContext))]
-    [Migration("20260929192206_arregloResponsablepago2")]
-    partial class arregloResponsablepago2
+    [Migration("20261002205237_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "9.0.19")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -58,8 +58,7 @@ namespace Infraestructura.Migrations
 
                     b.Property<string>("Observaciones")
                         .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasColumnType("text");
 
                     b.Property<int?>("ResponsablePagoId")
                         .HasColumnType("integer");
@@ -181,10 +180,10 @@ namespace Infraestructura.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("ClienteId")
+                    b.Property<int?>("ClienteDisponibleId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("ClienteId1")
+                    b.Property<int?>("ClienteExtraId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("TareaId")
@@ -204,9 +203,9 @@ namespace Infraestructura.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClienteId");
+                    b.HasIndex("ClienteDisponibleId");
 
-                    b.HasIndex("ClienteId1");
+                    b.HasIndex("ClienteExtraId");
 
                     b.HasIndex("TareaId");
 
@@ -326,6 +325,9 @@ namespace Infraestructura.Migrations
 
                     b.Property<decimal>("PrecioConDescuentoNoUso")
                         .HasColumnType("numeric");
+
+                    b.Property<int>("categoria")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -571,13 +573,13 @@ namespace Infraestructura.Migrations
                 {
                     b.HasOne("LogicaNegocio.Entidades.Cliente", null)
                         .WithMany("ServiciosDisponibles")
-                        .HasForeignKey("ClienteId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("ClienteDisponibleId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("LogicaNegocio.Entidades.Cliente", null)
                         .WithMany("ServiciosExtras")
-                        .HasForeignKey("ClienteId1")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("ClienteExtraId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("LogicaNegocio.Entidades.Tarea", null)
                         .WithMany("ServiciosExtras")

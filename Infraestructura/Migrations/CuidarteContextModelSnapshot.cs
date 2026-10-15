@@ -55,11 +55,7 @@ namespace Infraestructura.Migrations
 
                     b.Property<string>("Observaciones")
                         .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<int?>("ResponsablePagoId")
-                        .HasColumnType("integer");
+                        .HasColumnType("text");
 
                     b.Property<int?>("ResponsablePagoId")
                         .HasColumnType("integer");
@@ -326,6 +322,9 @@ namespace Infraestructura.Migrations
 
                     b.Property<decimal>("PrecioConDescuentoNoUso")
                         .HasColumnType("numeric");
+
+                    b.Property<int>("categoria")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

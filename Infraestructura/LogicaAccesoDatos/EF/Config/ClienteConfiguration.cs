@@ -47,7 +47,6 @@ namespace Infraestructura.LogicaAccesoDatos.EF.Config
                 .IsRequired()
                 .HasMaxLength(100);
 
-<<<<<<< Updated upstream
 			builder.Property(c => c.Eliminado)
 				.IsRequired();
 			
@@ -100,60 +99,6 @@ namespace Infraestructura.LogicaAccesoDatos.EF.Config
 				.HasForeignKey(c => c.ResponsablePagoId)
 				.IsRequired(false)
 				.OnDelete(DeleteBehavior.Restrict);
-=======
-            builder.Property(c => c.Observaciones)
-                .IsRequired()
-                .HasMaxLength(1000);
-
-            builder.Property(c => c.TipoPlanId)
-                .IsRequired();
-
-            builder.Property(c => c.Eliminado)
-                .IsRequired();
-
-            // Value Object: NombreCompleto
-            builder.OwnsOne(c => c.NombreCompleto, nomC =>
-            {
-                nomC.Property(n => n.Nombre)
-                    .HasColumnName("Nombre")
-                    .IsRequired()
-                    .HasMaxLength(100);
-
-                nomC.Property(n => n.Apellido)
-                    .HasColumnName("Apellido")
-                    .IsRequired()
-                    .HasMaxLength(100);
-            });
-
-            // Value Object: Email
-            builder.OwnsOne(c => c.Email, email =>
-            {
-                email.Property(e => e.Value)
-                    .HasColumnName("Email")
-                    .IsRequired()
-                    .HasMaxLength(150);
-            });
-
-            // Value Object: Telefono
-            builder.OwnsOne(c => c.Telefono, telefono =>
-            {
-                telefono.Property(t => t.Value)
-                    .HasColumnName("Telefono")
-                    .IsRequired()
-                    .HasMaxLength(20);
-            });
->>>>>>> Stashed changes
-
-            // Value Object: Celular
-            builder.OwnsOne(c => c.Celular, celular =>
-            {
-                celular.Property(cel => cel.Value)
-                    .HasColumnName("Celular")
-                    .IsRequired()
-                    .HasMaxLength(20);
-            });
-
-<<<<<<< Updated upstream
 			builder.HasMany(c => c.ServiciosDisponibles)
 				.WithOne()
 				.HasForeignKey("ClienteDisponibleId")
@@ -165,26 +110,4 @@ namespace Infraestructura.LogicaAccesoDatos.EF.Config
 				.OnDelete(DeleteBehavior.Restrict);
 		}
 	}
-=======
-            // Relaciones
-            builder.HasOne(c => c.Plan)
-                .WithMany()
-                .HasForeignKey(c => c.TipoPlanId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(c => c.Suscripcion)
-                .WithMany()
-                .HasForeignKey(c => c.SuscripcionId)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            builder.HasMany(c => c.ServiciosDisponibles)
-                .WithOne()
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.HasMany(c => c.ServiciosExtras)
-                .WithOne()
-                .OnDelete(DeleteBehavior.Cascade);
-        }
-    }
->>>>>>> Stashed changes
 }

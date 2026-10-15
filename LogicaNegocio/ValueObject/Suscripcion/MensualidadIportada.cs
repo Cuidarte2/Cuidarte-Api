@@ -1,47 +1,67 @@
-namespace LogicaNegocio.ValueObjects;
+using System.Globalization;
 
-public class MensualidadImportada
+public record MensualidadImportada(
+    DateOnly Fecha,
+    string? Concepto,
+    string? NroTrxs,
+    string? TipoTrxs,
+    decimal Egresos,
+    decimal Ingresos,
+    decimal Disponible,
+    string Nombre,
+    string Apellido,
+    string? Direccion,
+    string? NumeroOCi)
 {
-    public string? Ci { get; }
-    public string? NombreCompleto { get; }
-    public string? Telefono { get; }
-    public DateTime Fecha { get; }
-    public decimal Monto { get; }
+    public decimal Monto => Ingresos;
 
-    private MensualidadImportada(string? ci, string? nombreCompleto, string? telefono, DateTime fecha, decimal monto)
-    {
-        Ci = ci;
-        NombreCompleto = nombreCompleto;
-        Telefono = telefono;
-        Fecha = fecha;
-        Monto = monto;
-    }
+    private static readonly CultureInfo Uy = new("es-UY");
+
+    public bool EsCobro => Concepto?.Contains("cobro", StringComparison.OrdinalIgnoreCase) == true;
 
     public static MensualidadImportada DesdeFila(Dictionary<string, object?> fila)
     {
-        var ci = fila.GetValueOrDefault("CI")?.ToString()?.Trim();
-        var nombre = fila.GetValueOrDefault("Nombre")?.ToString()?.Trim();
-        var telefono = fila.GetValueOrDefault("Telefono")?.ToString()?.Trim();
+        var fecha = LeerFecha(fila.GetValueOrDefault("Fecha"));
+        var concepto = fila.GetValueOrDefault("Concepto")?.ToString()?.Trim();
+        var tipoTrxs = fila.GetValueOrDefault("Tipo Trxs")?.ToString()?.Trim();
 
-        // al menos un identificador tiene que venir para poder buscar al cliente
-        if (string.IsNullOrWhiteSpace(ci) && string.IsNullOrWhiteSpace(nombre) && string.IsNullOrWhiteSpace(telefono))
-            throw new ArgumentException("La fila no tiene CI, Nombre ni Teléfono para identificar al cliente");
+        var esCobro = concepto?.Contains("cobro", StringComparison.OrdinalIgnoreCase) == true;
 
-        if (fila.GetValueOrDefault("Fecha") is not DateTime fecha)
-            throw new ArgumentException("Fecha inválida");
+        // Solo los cobros traen "NOMBRE| APELLIDO| DIRECCION| NUMERO| relleno" en Tipo Trxs
+        var partes = esCobro
+            ? (tipoTrxs ?? "").Split('|').Select(p => p.Trim()).ToArray()
+            : Array.Empty<string>();
 
-        if (fila.GetValueOrDefault("Monto") is not double montoRaw)
-            throw new ArgumentException("Monto inválido");
-
-        var monto = (decimal)montoRaw;
-        if (monto <= 0)
-            throw new ArgumentException("El monto debe ser mayor a cero");
+        if (esCobro && (partes.Length < 2 || partes[0].Length == 0 || partes[1].Length == 0))
+            throw new ArgumentException($"El dato del cliente no tiene el formato esperado: '{tipoTrxs}'");
 
         return new MensualidadImportada(
-            string.IsNullOrWhiteSpace(ci) ? null : ci,
-            string.IsNullOrWhiteSpace(nombre) ? null : nombre,
-            string.IsNullOrWhiteSpace(telefono) ? null : telefono,
             fecha,
-            monto);
+            concepto,
+            fila.GetValueOrDefault("Nro. Trxs")?.ToString()?.Trim(),
+            tipoTrxs,
+            LeerDecimal(fila.GetValueOrDefault("Egresos")),
+            LeerDecimal(fila.GetValueOrDefault("Ingresos")),
+            LeerDecimal(fila.GetValueOrDefault("Disponible")),
+            partes.ElementAtOrDefault(0) ?? "",
+            partes.ElementAtOrDefault(1) ?? "",
+            partes.ElementAtOrDefault(2),
+            partes.ElementAtOrDefault(3));
     }
+    private static DateOnly LeerFecha(object? v) => v switch
+    {
+        DateTime dt => DateOnly.FromDateTime(dt),
+        string s when DateTime.TryParse(s, Uy, DateTimeStyles.None, out var dt) => DateOnly.FromDateTime(dt),
+        _ => throw new ArgumentException("La fila no contiene una fecha válida.")
+    };
+
+    private static decimal LeerDecimal(object? v) => v switch
+    {
+        null => 0m,
+        decimal d => d,
+        double d => (decimal)d,
+        string s when string.IsNullOrWhiteSpace(s) => 0m,
+        string s when decimal.TryParse(s, NumberStyles.Any, Uy, out var d) => d,
+        _ => throw new ArgumentException($"Valor numérico inválido: '{v}'")
+    };
 }

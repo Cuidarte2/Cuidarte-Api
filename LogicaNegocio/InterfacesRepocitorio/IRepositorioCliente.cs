@@ -14,6 +14,11 @@ namespace LogicaNegocio.InterfacesRepocitorio
 
 		public IEnumerable<Cliente> GetAll(int pagina, string? usuario);
 		public IEnumerable<Cliente> GetByTexto(string texto, string? usuario);
-		public int TotalItems();
+
+		public IEnumerable<Cliente> GetByCi(string ci); 
+		public IEnumerable<Cliente> GetByNombreYApellido(string nombre, string apellido);
+
+
+        public int TotalItems();
 	}
 }

@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infraestructura.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -36,6 +36,7 @@ namespace Infraestructura.Migrations
                     Precio = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     PrecioConDescuentoNoUso = table.Column<decimal>(type: "numeric", nullable: false),
                     Destino = table.Column<int>(type: "integer", nullable: false),
+                    categoria = table.Column<int>(type: "integer", nullable: false),
                     Eliminado = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
@@ -92,9 +93,9 @@ namespace Infraestructura.Migrations
                     Email = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
                     Direccion = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Celular = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    ResponsablePagoId = table.Column<int>(type: "integer", nullable: false),
+                    ResponsablePagoId = table.Column<int>(type: "integer", nullable: true),
                     FormaPago = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Observaciones = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
+                    Observaciones = table.Column<string>(type: "text", nullable: false),
                     TipoPlanId = table.Column<int>(type: "integer", nullable: false),
                     SuscripcionId = table.Column<int>(type: "integer", nullable: true),
                     Eliminado = table.Column<bool>(type: "boolean", nullable: false)
@@ -102,6 +103,13 @@ namespace Infraestructura.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Clientes", x => x.Id);
+                    table.CheckConstraint("CK_Cliente_NoAutoResponsable", "\"ResponsablePagoId\" IS NULL OR \"ResponsablePagoId\" <> \"Id\"");
+                    table.ForeignKey(
+                        name: "FK_Clientes_Clientes_ResponsablePagoId",
+                        column: x => x.ResponsablePagoId,
+                        principalTable: "Clientes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Clientes_Planes_TipoPlanId",
                         column: x => x.TipoPlanId,
@@ -150,8 +158,8 @@ namespace Infraestructura.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     tipoServicioId = table.Column<int>(type: "integer", nullable: false),
                     cantServicios = table.Column<int>(type: "integer", nullable: false),
-                    ClienteId = table.Column<int>(type: "integer", nullable: true),
-                    ClienteId1 = table.Column<int>(type: "integer", nullable: true),
+                    ClienteDisponibleId = table.Column<int>(type: "integer", nullable: true),
+                    ClienteExtraId = table.Column<int>(type: "integer", nullable: true),
                     TareaId = table.Column<int>(type: "integer", nullable: true),
                     TareaId1 = table.Column<int>(type: "integer", nullable: true),
                     TipoPlanId = table.Column<int>(type: "integer", nullable: true)
@@ -160,17 +168,17 @@ namespace Infraestructura.Migrations
                 {
                     table.PrimaryKey("PK_Servicios", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Servicios_Clientes_ClienteId",
-                        column: x => x.ClienteId,
+                        name: "FK_Servicios_Clientes_ClienteDisponibleId",
+                        column: x => x.ClienteDisponibleId,
                         principalTable: "Clientes",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Servicios_Clientes_ClienteId1",
-                        column: x => x.ClienteId1,
+                        name: "FK_Servicios_Clientes_ClienteExtraId",
+                        column: x => x.ClienteExtraId,
                         principalTable: "Clientes",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Servicios_Planes_TipoPlanId",
                         column: x => x.TipoPlanId,
@@ -276,6 +284,11 @@ namespace Infraestructura.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_Clientes_ResponsablePagoId",
+                table: "Clientes",
+                column: "ResponsablePagoId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Clientes_SuscripcionId",
                 table: "Clientes",
                 column: "SuscripcionId");
@@ -302,14 +315,14 @@ namespace Infraestructura.Migrations
                 column: "SubscriptionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Servicios_ClienteId",
+                name: "IX_Servicios_ClienteDisponibleId",
                 table: "Servicios",
-                column: "ClienteId");
+                column: "ClienteDisponibleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Servicios_ClienteId1",
+                name: "IX_Servicios_ClienteExtraId",
                 table: "Servicios",
-                column: "ClienteId1");
+                column: "ClienteExtraId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Servicios_TareaId",

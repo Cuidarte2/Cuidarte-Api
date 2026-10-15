@@ -71,16 +71,7 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 
 		public Cliente GetById(int id)
 		{
-<<<<<<< Updated upstream
-			Cliente cliente = _context.Clientes
-				.Include(c => c.Plan)
-				.ThenInclude(tp => tp.Servicios)
-				.ThenInclude(s => s.tipoServicio)
-				.Include(c => c.ServiciosDisponibles)
-				.Include(c => c.Suscripcion)
-				.Include(c => c.ClienteResponsablePago)
-				.FirstOrDefault(c => c.Id == id);
-=======
+
             Cliente? rtn= _context.Clientes
                 .Include(c => c.Plan)
                 .Include(c => c.Suscripcion)
@@ -90,22 +81,12 @@ namespace Infraestructura.LogicaAccesoDatos.EF
                 .Include(c => c.ClientesACargo)
                 .AsSplitQuery()
                 .FirstOrDefault(c => c.Id == id && !c.Eliminado);
->>>>>>> Stashed changes
 
 			if(rtn == null)
 			{
 				throw new DomainException($"Cliente con ID {id} no encontrado.");
 			}
-<<<<<<< Updated upstream
-
-			if (cliente.ResponsablePagoId == null)
-			{
-				
-			}
-			return cliente;
-=======
 			return rtn;
->>>>>>> Stashed changes
 		}
 
 		public IEnumerable<Cliente> GetByTexto(string texto, string? usuario)
@@ -114,8 +95,8 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 				return Enumerable.Empty<Cliente>();
 
 			texto = texto.Trim().ToLower();
-
-			var query = _context.Clientes
+            var textoLimpio = texto.Replace(".", "").Replace("-", "").Trim();
+            var query = _context.Clientes
 				.Include(c => c.ServiciosDisponibles)
 					.ThenInclude(s => s.tipoServicio)
 				.Include(c => c.ServiciosExtras)
@@ -124,7 +105,7 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 					(!string.IsNullOrEmpty(c.NombreCompleto.Nombre) && c.NombreCompleto.Nombre.ToLower().Contains(texto)) ||
 					(!string.IsNullOrEmpty(c.NombreCompleto.Apellido) && c.NombreCompleto.Apellido.ToLower().Contains(texto)) ||
 					(!string.IsNullOrEmpty(c.Email.Value) && c.Email.Value.ToLower().Contains(texto)) ||
-					(!string.IsNullOrEmpty(c.CI) && c.CI.Contains(texto)) ||
+					(!string.IsNullOrEmpty(c.CI) && c.CI.Contains(textoLimpio)) ||
 					(!string.IsNullOrEmpty(c.Direccion) && c.Direccion.ToLower().Contains(texto)) ||
 					(!string.IsNullOrEmpty(c.FormaPago) && c.FormaPago.ToLower().Contains(texto)) ||
 					(!string.IsNullOrEmpty(c.Celular.Value) && c.Celular.Value.ToLower().Contains(texto)) ||
@@ -134,7 +115,36 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 			return query.ToList();
 		}
 
-		public int TotalItems()
+        public IEnumerable<Cliente> GetByCi(string ci)
+        {
+            if (string.IsNullOrWhiteSpace(ci))
+                return Enumerable.Empty<Cliente>();
+
+            var ciLimpia = ci.Replace(".", "").Replace("-", "").Trim();
+
+            return _context.Clientes
+                .Where(c => !c.Eliminado)
+                .Where(c => c.CI == ciLimpia)
+                .ToList();
+        }
+
+        public IEnumerable<Cliente> GetByNombreYApellido(string nombre, string apellido)
+        {
+            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido))
+                return Enumerable.Empty<Cliente>();
+
+            var nombreLower = nombre.Trim().ToLower();
+            var apellidoLower = apellido.Trim().ToLower();
+
+            return _context.Clientes
+                .Where(c => !c.Eliminado)
+                .Where(c =>
+                    c.NombreCompleto.Nombre.ToLower().Contains(nombreLower) &&
+                    c.NombreCompleto.Apellido.ToLower().Contains(apellidoLower))
+                .ToList();
+        }
+
+        public int TotalItems()
 		{
 			return _context.Clientes.Count(c => !c.Eliminado);
 		}

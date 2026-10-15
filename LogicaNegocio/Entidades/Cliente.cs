@@ -30,9 +30,6 @@ namespace LogicaNegocio.Entidades
 		public Telefono Celular { get; set; }
 
 		[Required]
-<<<<<<< Updated upstream
-		public string ResponsablePago { get; set; }
-		
 		public int? ResponsablePagoId { get; set; }
 		
 		public Cliente? ClienteResponsablePago { get; set; }
@@ -40,15 +37,6 @@ namespace LogicaNegocio.Entidades
 		public List<Cliente>? ClientesACargo { get; set; } 
 		
 		[Required]
-=======
-		public int? ResponsablePagoId { get; set; }
-
-        public Cliente? ClienteResponsablePago { get; set; }
-
-        public ICollection<Cliente> ClientesACargo { get; set; } = new List<Cliente>();
-
-        [Required]
->>>>>>> Stashed changes
 		public string FormaPago { get; set; }
 
 		[Required]
@@ -63,11 +51,9 @@ namespace LogicaNegocio.Entidades
 		public int? SuscripcionId { get; set; }
 		public bool Eliminado { get; set; }
 
-<<<<<<< Updated upstream
-		public Cliente(int id, DateOnly fecha, NombreCompleto nombreCompleto, string ci,DateOnly fechaNacimiento, string direccion, Telefono telefono,Telefono celular, int plan,Email email,string responsablePago,int? responsablePagoId,string formaPago,string observaciones ,Suscripcion suscripcion)
-=======
-		public Cliente(int id, DateOnly fecha, NombreCompleto nombreCompleto, string ci,DateOnly fechaNacimiento, string direccion, Telefono telefono,Telefono celular, int plan,Email email,int? ResponsablePago,string FormaPago,string Observaciones ,Suscripcion suscripcion)
->>>>>>> Stashed changes
+
+
+		public Cliente(int id, DateOnly fecha, NombreCompleto nombreCompleto, string ci,DateOnly fechaNacimiento, string direccion, Telefono telefono,Telefono celular, int plan,Email email,int? responsablePago,string formaPago,string observaciones ,Suscripcion suscripcion)
 		{
 			Id = id;
 			fecha = Fecha;
@@ -80,24 +66,15 @@ namespace LogicaNegocio.Entidades
 			CI = ci;
 			Email = email;
 			Suscripcion = suscripcion;
-<<<<<<< Updated upstream
-			this.ResponsablePago= responsablePago;
-			this.ResponsablePagoId = responsablePagoId;
-			this.FormaPago= formaPago;
-			this.Observaciones= observaciones;
-			ValidarCedula(CI);
+			ResponsablePagoId = responsablePago;
+			FormaPago= formaPago;
+			Observaciones= observaciones;
+			CI = ValidarCedula(CI);
 		}
 
-		public Cliente(int id, DateOnly fecha, NombreCompleto nombreCompleto, string ci, DateOnly fechaNacimiento, string direccion, Telefono telefono,Telefono celular, int plan, Email email, string responsablePago,int? responsablePagoId, string formaPago, string observaciones)
-=======
-			this.ResponsablePagoId= ResponsablePago;
-			this.FormaPago= FormaPago;
-			this.Observaciones= Observaciones;
-			ValidarCedula(CI);
-		}
 
-		public Cliente(int id, DateOnly fecha, NombreCompleto nombreCompleto, string ci, DateOnly fechaNacimiento, string direccion, Telefono telefono,Telefono celular, int plan, Email email, int? ResponsablePago, string FormaPago, string Observaciones)
->>>>>>> Stashed changes
+
+		public Cliente(int id, DateOnly fecha, NombreCompleto nombreCompleto, string ci, DateOnly fechaNacimiento, string direccion, Telefono telefono,Telefono celular, int plan, Email email, int? responsablePago, string formaPago, string observaciones)
 		{
 			Id = id;
 			Fecha = fecha;
@@ -109,17 +86,10 @@ namespace LogicaNegocio.Entidades
 			TipoPlanId = plan;
 			CI = ci;
 			Email = email;
-<<<<<<< Updated upstream
-			this.ResponsablePago = responsablePago;
-			this.ResponsablePagoId = responsablePagoId;
-			this.FormaPago = formaPago;
-			this.Observaciones = observaciones;
-=======
-			this.ResponsablePagoId = ResponsablePago;
-			this.FormaPago = FormaPago;
-			this.Observaciones = Observaciones;
->>>>>>> Stashed changes
-			ValidarCedula(CI);
+			ResponsablePagoId = responsablePago;
+			FormaPago = formaPago;
+			Observaciones = observaciones;
+			CI = ValidarCedula(CI);
 		}
 
 
@@ -137,7 +107,7 @@ namespace LogicaNegocio.Entidades
 			this.ResponsablePagoId = ResponsablePago;
 			this.FormaPago = FormaPago;
 			this.Observaciones = Observaciones;
-			ValidarCedula(CI);
+			CI = ValidarCedula(CI);
 		}
 		public Cliente() { }
 
@@ -145,8 +115,7 @@ namespace LogicaNegocio.Entidades
 		{
 			if(c.CI != null)
 			{
-				ValidarCedula(c.CI);
-				this.CI = c.CI;
+				this.CI = ValidarCedula(c.CI);
 			}
 			if(c.Fecha != null) this.Fecha = (DateOnly)c.Fecha;
 			if( c.NombreCompleto != null) this.NombreCompleto =c.NombreCompleto;
@@ -175,7 +144,7 @@ namespace LogicaNegocio.Entidades
 
 		}
 
-		public static void ValidarCedula(string cedula)
+		public static string ValidarCedula(string cedula)
 		{
 			// Eliminar puntos y guiones
 			cedula = cedula.Replace(".", "").Replace("-", "").Trim();
@@ -200,7 +169,8 @@ namespace LogicaNegocio.Entidades
 			int digitoVerificadorReal = int.Parse(cedula[7].ToString());
 
 			if(digitoVerificadorCalculado != digitoVerificadorReal) throw new ClienteException("cedula invalida");
-		}
+			return cedula;
+        }
 
 		public void ResetearServicios()
 		{

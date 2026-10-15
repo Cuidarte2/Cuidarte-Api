@@ -5,5 +5,5 @@ namespace LogicaNegocio.InterfacesServicios.Mensualidades;
 
 public interface IImportarMensualidades
 {
-    Task<ImportarExcelResult> Ejecutar(Stream fileStream);
+    Task<byte[]> Ejecutar(Stream fileStream);
 }

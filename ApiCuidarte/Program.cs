@@ -1,3 +1,5 @@
+using Infraestructura.Excel;
+using Infraestructura.Exportacion;
 using Infraestructura.LogicaAccesoDatos.EF;
 using LogicaAplicacion.Clientes;
 using LogicaAplicacion.Dtos;
@@ -24,13 +26,11 @@ using LogicaNegocio.InterfazServicios;
 using LogicaNegocio.ValueObject;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
-using Infraestructura.Excel;
 using WebApi;
 
 namespace ApiCuidarte
@@ -109,44 +109,11 @@ namespace ApiCuidarte
                     Scheme = "bearer"
                 });
 
-<<<<<<< Updated upstream
-				opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-				{
-					Description = "JWT Authorization header usando el esquema Bearer. Ejemplo: \"Bearer {token}\"",
-					Name = "Authorization",
-					In = ParameterLocation.Header,
-					Type = SecuritySchemeType.Http,
-					Scheme = "bearer",
-					BearerFormat = "JWT"
-				});
-
-				opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-				{
-					Description = "JWT Authorization header usando el esquema Bearer. \r\n\r\n" +
-					              "Ingresá 'Bearer' [espacio] y luego tu token. \r\n\r\n" +
-					              "Ejemplo: \"Bearer 12345abcdef\"",
-					Name = "Authorization",
-					In = ParameterLocation.Header,
-					Type = SecuritySchemeType.Http,
-					Scheme = "bearer",
-					BearerFormat = "JWT"
-				});
-
 				opt.AddSecurityRequirement(document => new OpenApiSecurityRequirement
 				{
 					[new OpenApiSecuritySchemeReference("Bearer", document)] = []
 				});
 			});
-=======
-                opt.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecuritySchemeReference("Bearer"),
-                        new List<string>()
-                    }
-                });
-            });
->>>>>>> Stashed changes
 
             var claveSecreta = builder.Configuration["Jwt:SecretKey"]
                 ?? throw new Exception("JWT SecretKey no configurada");
@@ -170,7 +137,6 @@ namespace ApiCuidarte
 
             //Repositorios
 
-<<<<<<< Updated upstream
 			builder.Services.AddScoped<IRepositorioUsuario, RepositorioUsuario>();
 			builder.Services.AddScoped<IRepositorioTipoServicio, RepositorioTipoServicio>();
 			builder.Services.AddScoped<IRepositorioTipoPlan, RepositorioTipoPlan>();
@@ -181,8 +147,9 @@ namespace ApiCuidarte
 			builder.Services.AddScoped<IRepositorioMensualidad, RepositorioMensualidad>();
 			builder.Services.AddScoped<IRepositorioFondoPortada, RepositorioFondoPortada>();
 			builder.Services.AddScoped<ILectorExcel, ClosedXmlExcelReader>();
-			// caso de uso -- Usuario --
-			builder.Services.AddScoped<IObtenerTodos<UsuarioDto>, GetAllUsuario>();
+            builder.Services.AddScoped<IReporteImportacionGenerator, ReporteImportacionGenerator>();
+            // caso de uso -- Usuario --
+            builder.Services.AddScoped<IObtenerTodos<UsuarioDto>, GetAllUsuario>();
 			builder.Services.AddScoped<IAlta<UsuarioDto>, AltaUsuario>();
 			builder.Services.AddScoped<IObtener<UsuarioDto>, GetByIdUsuario>();
 			builder.Services.AddScoped<IEditar<UsuarioDto>, EditarUsuario>();
@@ -196,32 +163,6 @@ namespace ApiCuidarte
 			builder.Services.AddScoped<IObtener<TipoServicio>, GetByIdTipoServicio>();
 			builder.Services.AddScoped<IEditar<TipoServicio>, EditarTipoServicio>();
 			builder.Services.AddScoped<IEliminar<TipoServicio>, EliminarTipoServicio>();
-=======
-            builder.Services.AddScoped<IRepositorioUsuario, RepositorioUsuario>();
-            builder.Services.AddScoped<IRepositorioTipoServicio, RepositorioTipoServicio>();
-            builder.Services.AddScoped<IRepositorioTipoPlan, RepositorioTipoPlan>();
-            builder.Services.AddScoped<IRepositorioCliente, RepositorioCliente>();
-            builder.Services.AddScoped<IRepositorioTarea, RepositorioTarea>();
-            builder.Services.AddScoped<IRepositorioEmpresa, RepositorioEmpresa>();
-            builder.Services.AddScoped<IRepositorioSuscripcion, RepositorioSuscripcion>();
-            builder.Services.AddScoped<IRepositorioMensualidad, RepositorioMensualidad>();
-            builder.Services.AddScoped<IRepositorioFondoPortada, RepositorioFondoPortada>();
-            // caso de uso -- Usuario --
-            builder.Services.AddScoped<IObtenerTodos<UsuarioDto>, GetAllUsuario>();
-            builder.Services.AddScoped<IAlta<UsuarioDto>, AltaUsuario>();
-            builder.Services.AddScoped<IObtener<UsuarioDto>, GetByIdUsuario>();
-            builder.Services.AddScoped<IEditar<UsuarioDto>, EditarUsuario>();
-            builder.Services.AddScoped<IEliminar<UsuarioDto>, EliminarUsuario>();
-            builder.Services.AddScoped<ILogin<UsuarioDto>, LoginUsuario>();
-            builder.Services.AddScoped<IObtenerPorTexto<UsuarioDto>, ObtenerPorTextoUsuario>();
-            builder.Services.AddScoped<IObtenerHorasDelMes, ObtenerHorasDelMes>();
-            // caso de uso -- TipoServicio --
-            builder.Services.AddScoped<IObtenerTodos<TipoServicio>, GetAllTipoServicio>();
-            builder.Services.AddScoped<IAlta<TipoServicio>, AltaTipoServicio>();
-            builder.Services.AddScoped<IObtener<TipoServicio>, GetByIdTipoServicio>();
-            builder.Services.AddScoped<IEditar<TipoServicio>, EditarTipoServicio>();
-            builder.Services.AddScoped<IEliminar<TipoServicio>, EliminarTipoServicio>();
->>>>>>> Stashed changes
 
             // caso de uso -- TipoPlan --
             builder.Services.AddScoped<IObtenerTodos<TipoPlanDto>, GetAllTipoPlan>();
@@ -254,7 +195,6 @@ namespace ApiCuidarte
             builder.Services.AddScoped<IEditar<EmpresaDto>, EditarEmpresa>();
             builder.Services.AddScoped<IEliminar<EmpresaDto>, EliminarEmpresa>();
 
-<<<<<<< Updated upstream
 			// caso de uso -- Mensualidad  --
 			builder.Services.AddScoped<IObtenerPorCliente<MensualidadDto>, GetAllMensualidad>();
 			builder.Services.AddScoped<IPagarMensualidades<SuscripcionDto>, PagarMensualidad>();
@@ -269,21 +209,6 @@ namespace ApiCuidarte
 			.Build();
 			Parametros.MaxItemsPaginado = config.GetValue<int>("MaxItemsPaginado");
 			Parametros.TopeUnidades = config.GetValue<int>("TopeUnidades");
-=======
-            // caso de uso -- Mensualidad  --
-            builder.Services.AddScoped<IObtenerPorCliente<MensualidadDto>, GetAllMensualidad>();
-            builder.Services.AddScoped<IPagarMensualidades<SuscripcionDto>, PagarMensualidad>();
-
-            // caso de uso -- FondoPortada  --
-            builder.Services.AddScoped<IAlta<FondoPortadaDto>, AltaFondoPortada>();
-            builder.Services.AddScoped<IObtener<FondoPortadaDto>, GetFondoPortada>();
-
-            var config = new ConfigurationBuilder()
-            .AddJsonFile("parametos.json", optional: true, reloadOnChange: true)
-            .Build();
-            Parametros.MaxItemsPaginado = config.GetValue<int>("MaxItemsPaginado");
-            Parametros.TopeUnidades = config.GetValue<int>("TopeUnidades");
->>>>>>> Stashed changes
 
             var connectionString = builder.Configuration.GetConnectionString("cuidarte");
 

@@ -128,12 +128,20 @@ namespace ApiCuidarte.Controllers
 		[ProducesResponseType(StatusCodes.Status500InternalServerError)]
 		[HttpPost]
 		[Route("PagarExcel")]
-		public IActionResult PagarExcel([FromQuery]Stream file)
+		public async Task<IActionResult> PagarExcel(IFormFile file)
 		{
 			try
 			{
-				Task<ImportarExcelResult> mensualidadesPagas = _importarMensualidades.Ejecutar(file);
-				return Ok(mensualidadesPagas);
+                if (file == null || file.Length == 0)
+                    return BadRequest(new { message = "Archivo no enviado" });
+
+				var csvBytes = await  _importarMensualidades.Ejecutar(file.OpenReadStream());
+
+                return File(
+                    csvBytes,
+                    "text/csv",
+                    $"reporte-importacion-{DateTime.Now:yyyyMMdd-HHmmss}.csv"
+                );
 			}
 			catch (MensualidadException ex)
 			{
