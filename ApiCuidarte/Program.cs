@@ -1,6 +1,7 @@
 using Infraestructura.Excel;
 using Infraestructura.Exportacion;
 using Infraestructura.LogicaAccesoDatos.EF;
+using Infraestructura.LogicaAccesoDatos.Servicios;
 using LogicaAplicacion.Clientes;
 using LogicaAplicacion.Dtos;
 using LogicaAplicacion.Dtos.Clientes;
@@ -13,6 +14,7 @@ using LogicaAplicacion.Empresas;
 using LogicaAplicacion.EmpresaS;
 using LogicaAplicacion.FondosPortada;
 using LogicaAplicacion.Mensualidades;
+using LogicaAplicacion.NotificacionesPush;
 using LogicaAplicacion.Tareas;
 using LogicaAplicacion.TiposPlan;
 using LogicaAplicacion.TiposPlanes;
@@ -32,7 +34,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
 using WebApi;
-
+using WebPush;
 namespace ApiCuidarte
 {
     /// <summary>
@@ -66,6 +68,7 @@ namespace ApiCuidarte
                     .AllowAnyMethod();
                 });
             });
+
             var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
             builder.WebHost.UseUrls($"http://*:{port}");
 
@@ -146,8 +149,10 @@ namespace ApiCuidarte
 			builder.Services.AddScoped<IRepositorioSuscripcion, RepositorioSuscripcion>();
 			builder.Services.AddScoped<IRepositorioMensualidad, RepositorioMensualidad>();
 			builder.Services.AddScoped<IRepositorioFondoPortada, RepositorioFondoPortada>();
-			builder.Services.AddScoped<ILectorExcel, ClosedXmlExcelReader>();
+            builder.Services.AddScoped<IRepositorioNotificacionesPush, RepositorioNotificacionesPush>();
+            builder.Services.AddScoped<ILectorExcel, ClosedXmlExcelReader>();
             builder.Services.AddScoped<IReporteImportacionGenerator, ReporteImportacionGenerator>();
+            builder.Services.AddScoped<IPushSender, WebPushSender>();
             // caso de uso -- Usuario --
             builder.Services.AddScoped<IObtenerTodos<UsuarioDto>, GetAllUsuario>();
 			builder.Services.AddScoped<IAlta<UsuarioDto>, AltaUsuario>();
@@ -203,8 +208,9 @@ namespace ApiCuidarte
 			// caso de uso -- FondoPortada  --
 			builder.Services.AddScoped<IAlta<FondoPortadaDto>, AltaFondoPortada>();
 			builder.Services.AddScoped<IObtener<FondoPortadaDto>, GetFondoPortada>();
-			
-			var config = new ConfigurationBuilder()
+            // caso de uso -- NotificacionesPush  --
+            builder.Services.AddScoped<IAlta<PushSubscribeDto>, AltaPushSubscriptions>();
+            var config = new ConfigurationBuilder()
 			.AddJsonFile("parametos.json", optional: true, reloadOnChange: true)
 			.Build();
 			Parametros.MaxItemsPaginado = config.GetValue<int>("MaxItemsPaginado");
@@ -217,6 +223,7 @@ namespace ApiCuidarte
             builder.Configuration.GetConnectionString("cuidarte")
                 )
             );
+           
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
@@ -233,7 +240,8 @@ namespace ApiCuidarte
                 app.UseSwaggerUI();
             }
 
-
+            // y después de builder.Build():
+            app.UseCors();
             app.UseMiddleware<ExceptionMiddleware>();
             app.UseCors("PermitirFrontend");
 

@@ -2,12 +2,6 @@
 using LogicaNegocio.Excepciones;
 using LogicaNegocio.InterfacesRepocitorio;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Infraestructura.LogicaAccesoDatos.EF
 {
 	public class RepositorioEmpresa : IRepositorioEmpresa

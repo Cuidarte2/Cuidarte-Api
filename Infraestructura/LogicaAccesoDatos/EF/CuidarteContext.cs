@@ -19,9 +19,10 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 		public DbSet<Mensualidad> Mensualidades { get; set; }
 		public DbSet<Suscripcion> Suscripciones { get; set; }
 		public DbSet<FondoPortada> FondosPortada { get; set; }
+		public DbSet<PushSubscription> PushSubscriptions { get; set; }	
 
 
-		public CuidarteContext(DbContextOptions<CuidarteContext> options) : base(options) { }
+        public CuidarteContext(DbContextOptions<CuidarteContext> options) : base(options) { }
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{

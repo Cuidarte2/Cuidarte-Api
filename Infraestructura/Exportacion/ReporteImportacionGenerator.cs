@@ -13,9 +13,14 @@ namespace Infraestructura.Exportacion
         {
             var sb = new StringBuilder();
 
-            sb.AppendLine("Fecha,Concepto,Nro. Trxs,Tipo Trxs,Egresos,Ingesos,Disponible");
+            sb.AppendLine("Errores");
 
             foreach (var c in resultado.Errores)
+            {
+                sb.AppendLine(c);
+            }
+            sb.AppendLine("Clientes procesados correctamente");
+            foreach(var c in resultado.Procesadas)
             {
                 sb.AppendLine(c);
             }

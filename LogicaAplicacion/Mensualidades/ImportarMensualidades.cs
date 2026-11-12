@@ -1,3 +1,5 @@
+using LogicaAplicacion.Dtos.Clientes;
+using LogicaAplicacion.Dtos.Suscripciones;
 using LogicaNegocio.Entidades;
 using LogicaNegocio.InterfacesRepocitorio;
 using LogicaNegocio.InterfacesServicios;
@@ -10,14 +12,17 @@ public class ImportarMensualidades : IImportarMensualidades
     private readonly IRepositorioMensualidad _contextMensualidad;
     private readonly IRepositorioCliente _contextCliente;
     private readonly IReporteImportacionGenerator _reporteGenerator;
+    
+    private readonly IPagarMensualidades<SuscripcionDto> _pagarMensualidades;
     private static readonly string[] ColumnasEsperadas = { "Fecha", "Concepto", "Nro. Trxs","Tipo Trxs", "Egresos","Ingresos","Disponible" };
 
-    public ImportarMensualidades(ILectorExcel lector, IRepositorioMensualidad contextMensualidad, IRepositorioCliente contextCliente, IReporteImportacionGenerator reporteGenerator)
+    public ImportarMensualidades(ILectorExcel lector, IRepositorioMensualidad contextMensualidad, IRepositorioCliente contextCliente, IReporteImportacionGenerator reporteGenerator, IPagarMensualidades<SuscripcionDto> pagarMensualidades)
     {
         _lector = lector;
         _contextMensualidad = contextMensualidad;
         _contextCliente = contextCliente;
         _reporteGenerator = reporteGenerator;
+        _pagarMensualidades = pagarMensualidades;
     }
 
     public async Task<byte[]> Ejecutar(Stream fileStream)
@@ -31,7 +36,8 @@ public class ImportarMensualidades : IImportarMensualidades
             try
             {
                 var mensualidad = MensualidadImportada.DesdeFila(fila);
-
+                if (!mensualidad.EsCobro)
+                    continue;
                 clientesEncontrados = BuscarCliente(mensualidad);
 
                 if (!clientesEncontrados.Any())
@@ -47,8 +53,10 @@ public class ImportarMensualidades : IImportarMensualidades
                     resultado.Errores.Add($"Múltiples clientes coinciden con: {mensualidad.TipoTrxs}");
                     continue;
                 }
-
+                Cliente c=  _contextCliente.GetById(clientesEncontrados.First().Id);
+                _pagarMensualidades.Ejecutar(c.Suscripcion.Id,c.Id);
                 resultado.FilasProcesadas++;
+                resultado.Procesadas.Add($"Fila procesada: {mensualidad.TipoTrxs} para cliente {clientesEncontrados.First().NombreCompleto}");
             }
             catch (Exception ex)
             {

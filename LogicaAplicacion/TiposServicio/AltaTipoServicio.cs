@@ -1,20 +1,18 @@
 ﻿using LogicaNegocio.Entidades;
 using LogicaNegocio.InterfacesRepocitorio;
+using LogicaNegocio.InterfacesServicios;
 using LogicaNegocio.InterfazServicios;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LogicaAplicacion.TiposServicio
 {
 	public class AltaTipoServicio : IAlta<TipoServicio>
 	{
 		private readonly IRepositorioTipoServicio _context;
-		public AltaTipoServicio(IRepositorioTipoServicio context)
+        private readonly IPushSender _push;
+        public AltaTipoServicio(IRepositorioTipoServicio context, IPushSender push)
 		{
 			_context = context;
+            _push = push;
 		}
 
 		public TipoServicio Ejecutar(TipoServicio obj)
@@ -23,7 +21,10 @@ namespace LogicaAplicacion.TiposServicio
 			{
 				throw new ArgumentNullException("El tipo de objeto esta vacio");
 			}
-			return _context.Add(obj);
+			var result = _context.Add(obj);
+            _push.SendToAllAsync("Nuevo tipo servicio", $"Se registró {obj.Nombre}", "/", CancellationToken.None)
+          .GetAwaiter().GetResult();
+            return result;
 		}
 	}
 }
