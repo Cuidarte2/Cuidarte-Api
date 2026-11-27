@@ -153,6 +153,7 @@ namespace ApiCuidarte
             builder.Services.AddScoped<ILectorExcel, ClosedXmlExcelReader>();
             builder.Services.AddScoped<IReporteImportacionGenerator, ReporteImportacionGenerator>();
             builder.Services.AddScoped<IPushSender, WebPushSender>();
+            builder.Services.AddHostedService<RecordatorioTareasService>();
             // caso de uso -- Usuario --
             builder.Services.AddScoped<IObtenerTodos<UsuarioDto>, GetAllUsuario>();
 			builder.Services.AddScoped<IAlta<UsuarioDto>, AltaUsuario>();
@@ -210,12 +211,15 @@ namespace ApiCuidarte
 			builder.Services.AddScoped<IObtener<FondoPortadaDto>, GetFondoPortada>();
             // caso de uso -- NotificacionesPush  --
             builder.Services.AddScoped<IAlta<PushSubscribeDto>, AltaPushSubscriptions>();
+            builder.Services.AddScoped<IBajaPushSubscription, BajaPushSubscriptions>();
+
             var config = new ConfigurationBuilder()
 			.AddJsonFile("parametos.json", optional: true, reloadOnChange: true)
 			.Build();
 			Parametros.MaxItemsPaginado = config.GetValue<int>("MaxItemsPaginado");
 			Parametros.TopeUnidades = config.GetValue<int>("TopeUnidades");
-
+            Parametros.HoraManana = config.GetValue<TimeSpan>("Notificaciones:HoraManana");
+            Parametros.HoraTarde = config.GetValue<TimeSpan>("Notificaciones:HoraTarde");
             var connectionString = builder.Configuration.GetConnectionString("cuidarte");
 
             builder.Services.AddDbContext<CuidarteContext>(options =>

@@ -21,6 +21,8 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 			_context = context;
 		}
 
+
+
 		public Tarea Add(Tarea obj)
 		{
 			if (obj == null) throw new ArgumentNullException(nameof(obj), "El objeto no puede ser nulo.");
@@ -216,5 +218,21 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 				.Where(t => t.Cliente.Id == idCliente)
 				.ToList();
 		}
-	}
+        private static (DateTime desde, DateTime hasta) RangoUtc(DateTime fecha)
+        {
+            var desde = DateTime.SpecifyKind(fecha.Date, DateTimeKind.Utc);
+            return (desde, desde.AddDays(1));
+        }
+
+        public int ContarPorFecha(DateTime fecha)
+        {
+            var (desde, hasta) = RangoUtc(fecha);
+            return _context.Tareas.Count(t => t.fecha >= desde && t.fecha < hasta);
+        }
+        public List<Tarea> ObtenerPorFecha(DateTime fecha)
+        {
+            var (desde, hasta) = RangoUtc(fecha);
+            return _context.Tareas.Where(t => t.fecha >= desde && t.fecha < hasta).ToList();
+        }
+    }
 }

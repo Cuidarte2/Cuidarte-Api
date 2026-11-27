@@ -1,8 +1,6 @@
-﻿using LogicaAplicacion.Dtos;
-using LogicaAplicacion.Dtos.MapeosDto;
+﻿using LogicaAplicacion.Dtos.MapeosDto;
 using LogicaNegocio.Entidades;
 using LogicaNegocio.InterfacesRepocitorio;
-using LogicaNegocio.InterfazRepositorio;
 using LogicaNegocio.InterfazServicios;
 
 namespace LogicaAplicacion.NotificacionesPush

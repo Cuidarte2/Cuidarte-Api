@@ -1,5 +1,9 @@
 {
   "AllowedHosts": "*",
   "MaxItemsPaginado": 20,
-  "TopeUnidades": 30
+  "TopeUnidades": 30,
+  "Notificaciones": {
+    "HoraManana": "08:59",
+    "HoraTarde": "18:00"
+  }
 }

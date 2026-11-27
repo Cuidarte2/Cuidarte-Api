@@ -1,12 +1,9 @@
 ﻿using LogicaAplicacion.Dtos;
-using LogicaAplicacion.Dtos.Suscripciones;
-using LogicaNegocio.Entidades;
+using LogicaAplicacion.NotificacionesPush;
 using LogicaNegocio.InterfacesServicios;
-using LogicaNegocio.InterfacesServicios.Mensualidades;
 using LogicaNegocio.InterfazServicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 [Route("api/[controller]")]
@@ -15,13 +12,15 @@ using System.Security.Claims;
 public class PushController : ControllerBase
 {
     private IAlta<PushSubscribeDto> _alta;
+    private IBajaPushSubscription _baja;
     public PushController
         (
-        IAlta<PushSubscribeDto> alta
+        IAlta<PushSubscribeDto> alta,
+        IBajaPushSubscription _baja
         )
     {
         this._alta = alta;
-
+        this._baja = _baja;
     }
     [HttpPost("Subscribe")]
     public IActionResult Subscribe([FromBody] PushSubscribeDto dto)
@@ -31,6 +30,16 @@ public class PushController : ControllerBase
         var conUsuario = dto with { UserId = userId };
         _alta.Ejecutar(conUsuario);
 
+        return NoContent();
+    }
+
+    [HttpDelete("Unsubscribe")]
+    public IActionResult Unsubscribe([FromBody] BajaPushDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.Email);
+        if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+
+        _baja.Ejecutar(userId, dto.Endpoint); 
         return NoContent();
     }
 }

@@ -20,7 +20,10 @@
         "Jwt__SecretKey": "a8F!29Ks#LmQx7PzR4vNc8Yh@2WdEf91",
         "API_KET": "your_api_key_here",
         "DB_HOST": "localhost",
-        "DB_PORT": "5432"
+        "DB_PORT": "5432",
+        "Vapid__Subject": "mailto:info@cuidarte.com.uy",
+        "Vapid__PublicKey": "BN4JYA1xMq4j0rdhGveMlx39kJWJQKU9q6ICPADpvG31CqvVXk00po4yD4CPQ5As1ekBO-RKINYXCddMaA2EpZg",
+        "Vapid__PrivateKey": "5ilsuXRSfPQjRz0wu9q8Y9-FPCMt0QmrRKldkml5Ams"
       }
     },
     "https": {

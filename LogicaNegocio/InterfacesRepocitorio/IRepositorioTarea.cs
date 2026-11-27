@@ -19,5 +19,8 @@ namespace LogicaNegocio.InterfacesRepocitorio
 
 		public IEnumerable<Tarea> GetTareasByCliente(int idCliente);
 
-	}
+		public int ContarPorFecha(DateTime fecha);
+		public List<Tarea> ObtenerPorFecha(DateTime fecha);	
+
+    }
 }

@@ -10,5 +10,7 @@ namespace LogicaNegocio.Entidades
 	{
 		public static int MaxItemsPaginado { get; set; }
 		public static int TopeUnidades { get; set; }
+		public static TimeSpan HoraManana { get; set; }
+		public static TimeSpan HoraTarde { get; set; }
 	}
 }
