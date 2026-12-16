@@ -6,21 +6,26 @@ namespace LogicaAplicacion.Dtos.MapeosDto
 {
 	public class EmpresaMapper
 	{
-		public static Empresa FromDto(EmpresaDto eDto)
-		{
-			Empresa empresa;
-			if(eDto.suscripcion != null) empresa = new Empresa(eDto.id, eDto.nombre, eDto.TipoPlanId, eDto.telefonoContacto, SuscripcionMapper.FromDto(eDto.suscripcion));
-			else empresa = new Empresa(eDto.id, eDto.nombre, eDto.TipoPlanId, eDto.telefonoContacto);
-			return empresa;
-		}
+        public static Empresa FromDto(EmpresaDto eDto)
+        {
+            ArgumentNullException.ThrowIfNull(eDto);
+            return new Empresa(eDto.id, eDto.nombre, eDto.telefonoContacto);
+        }
 
-		public static EmpresaDto ToDto(Empresa empresa)
-		{
-			var empresaDto = new EmpresaDto(empresa.Id, empresa.Nombre, empresa.TelefonoContacto.Value, empresa.TipoPlanId, SuscripcionMapper.ToDto(empresa.Suscripcion) ?? null);
-			return empresaDto;
-		}
+        public static EmpresaDto ToDto(Empresa empresa)
+        {
+            ArgumentNullException.ThrowIfNull(empresa);
 
-		public static IEnumerable<EmpresaDto> ToListaDto(IEnumerable<Empresa> empresas)
+            return new EmpresaDto(
+                empresa.Id,
+                empresa.Nombre,
+                empresa.TelefonoContacto?.Value,
+                TipoPlanMapper.ToListaDto(empresa.Planes.Where(p => !p.Eliminado)).ToList(),
+                empresa.Suscripciones
+                    .Select(s => SuscripcionMapper.ToDto(s))
+                    .ToList());
+        }
+        public static IEnumerable<EmpresaDto> ToListaDto(IEnumerable<Empresa> empresas)
 		{
 			List<EmpresaDto> aux = new List<EmpresaDto>();
 			foreach (var empresa in empresas)

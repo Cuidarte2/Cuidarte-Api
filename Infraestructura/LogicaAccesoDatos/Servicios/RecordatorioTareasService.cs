@@ -9,7 +9,7 @@ namespace Infraestructura.LogicaAccesoDatos.Servicios
     using Infraestructura.LogicaAccesoDatos.EF;
     using LogicaNegocio.Entidades;
     using LogicaNegocio.InterfacesRepocitorio;
-    using LogicaNegocio.InterfacesServicios;
+    using LogicaNegocio.InterfacesServicios.PushSuscriptions;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;

@@ -35,14 +35,13 @@ namespace LogicaNegocio.Entidades
 
 		public Suscripcion() { }
 
-		public Suscripcion(int id, int? clienteId, int? empresaId, int planId, DateOnly fechaInicio, DateOnly proximoCobro)
+		public Suscripcion(int id, int? clienteId, int? empresaId, DateOnly fechaInicio, DateOnly proximoCobro)
 		{
 			Id = id;
 			if ((clienteId is null && empresaId is null) || (clienteId != null && empresaId != null))
 				throw new ArgumentException("Una suscripción debe tener un cliente o una empresa, pero no ambos.");
 			if (clienteId is null && clienteId != null)  ClienteId = clienteId;
 			if (empresaId is null && empresaId != null) EmpresaId = empresaId;
-			PlanId = planId;
 			FechaInicio = fechaInicio;
 			ProximoCobro = proximoCobro;
 			Estado = SuscripcionEstado.Activa;

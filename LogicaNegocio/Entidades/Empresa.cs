@@ -15,11 +15,10 @@ namespace LogicaNegocio.Entidades
 		public string Nombre { get; set; }
 
 		public Telefono TelefonoContacto { get; set; }
-		public int TipoPlanId { get; set; }
-		public TipoPlan? Plan { get; set; }
-		public int? SuscripcionId { get; set; }
-		public Suscripcion? Suscripcion { get; set; }
-		public bool Eliminado { get; set; }
+        public ICollection<TipoPlan> Planes { get; set; } = new List<TipoPlan>();
+        public int? SuscripcionId { get; set; }
+		public ICollection<Suscripcion>? Suscripciones { get; set; } = new List<Suscripcion>();
+        public bool Eliminado { get; set; }
 
 		public Empresa() { }
 
@@ -27,38 +26,47 @@ namespace LogicaNegocio.Entidades
 		{
 			Id = id;
 			Nombre = nombre;
-			Plan = plan;
+			Planes.Add(plan);
 			this.Eliminado = false;
 			this.TelefonoContacto = new Telefono(telefonoContacto);
 		}
-		public Empresa(int id, string nombre, int planid, string telefonoContacto)
+		public Empresa(int id, string nombre, string telefonoContacto)
 		{
 			Id = id;
 			Nombre = nombre;
-			TipoPlanId = planid;
 			this.Eliminado = false;
 			this.TelefonoContacto = new Telefono(telefonoContacto);
 		}
 
-		public Empresa(int id, string nombre, int planid, string telefonoContacto, Suscripcion suscripcion)
+		public Empresa(int id, string nombre, string telefonoContacto, Suscripcion suscripcion)
 		{
 			Id = id;
 			Nombre = nombre;
-			TipoPlanId = planid;
 			this.Eliminado = false;
 			this.TelefonoContacto = new Telefono(telefonoContacto);
-			this.Suscripcion = suscripcion;
+			this.Suscripciones.Add(suscripcion);
 		}
 
-		public void Update(Empresa empresa)
-		{
-			if (empresa == null) throw new ArgumentNullException(nameof(empresa), "El objeto no puede ser nulo.");
-			if (string.IsNullOrWhiteSpace(empresa.Nombre)) throw new ArgumentException("El nombre de la empresa no puede estar vacío.", nameof(empresa.Nombre));
-			if (empresa.Plan == null) throw new ArgumentException("La empresa debe tener al menos un plan asociado.", nameof(empresa.Plan));
-			this.Nombre = empresa.Nombre;
-			this.Plan = empresa.Plan;
-			this.TelefonoContacto = empresa.TelefonoContacto;
-		}
-	}
+        public void Update(Empresa empresa)
+        {
+            if (empresa == null) throw new ArgumentNullException(nameof(empresa), "El objeto no puede ser nulo.");
+            if (string.IsNullOrWhiteSpace(empresa.Nombre)) throw new ArgumentException("El nombre de la empresa no puede estar vacío.", nameof(empresa.Nombre));
+
+            this.Nombre = empresa.Nombre;
+            this.TelefonoContacto = empresa.TelefonoContacto;
+        }
+        public void AgregarPlan(TipoPlan plan)
+        {
+            if (plan == null) throw new ArgumentNullException(nameof(plan));
+            Planes.Add(plan);
+        }
+
+        public void QuitarPlan(int planId)
+        {
+            var plan = Planes.FirstOrDefault(p => p.Id == planId)
+                ?? throw new InvalidOperationException("El plan no pertenece a la empresa.");
+            plan.Eliminado = true;
+        }
+    }
 
 }

@@ -1,7 +1,7 @@
 ﻿using LogicaAplicacion.Dtos.MapeosDto;
 using LogicaNegocio.Entidades;
 using LogicaNegocio.InterfacesRepocitorio;
-using LogicaNegocio.InterfacesServicios;
+using LogicaNegocio.InterfacesServicios.PushSuscriptions;
 using LogicaNegocio.InterfazServicios;
 using System.Net;
 

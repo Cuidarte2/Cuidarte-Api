@@ -33,10 +33,10 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 		public IEnumerable<Empresa> GetAll()
 		{
 			return _context.Empresas
-				.Include(e => e.Plan)
+				.Include(e => e.Planes)
 				.ThenInclude(tp => tp.Servicios)
 				.ThenInclude(s => s.tipoServicio)
-				.Include(e=> e.Suscripcion)
+				.Include(e=> e.Suscripciones)
 				.ThenInclude(s => s.Plan)
 				.Where(c => !c.Eliminado).ToList();
 		}
@@ -48,10 +48,10 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 				throw new ArgumentNullException(nameof(id), "El ID no puede ser nulo.");
 			}
 			Empresa empresa = _context.Empresas
-				.Include(e => e.Plan)
+				.Include(e => e.Planes)
 				.ThenInclude(tp => tp.Servicios)
 				.ThenInclude(s => s.tipoServicio)
-				.Include(c => c.Suscripcion)
+				.Include(c => c.Suscripciones)
 				.FirstOrDefault(e => e.Id == id);
 
 			if (empresa == null)

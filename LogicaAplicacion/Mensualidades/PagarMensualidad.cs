@@ -26,11 +26,15 @@ namespace LogicaAplicacion.Mensualidades
 			?? throw new ArgumentException("Suscripción no encontrada");
 			if (suscripcion.Estado == SuscripcionEstado.Cancelada)
 				throw new InvalidOperationException("La suscripción no está activa.");
-			var hoy = DateTime.UtcNow;
-			var desde = new DateTime(hoy.Year, hoy.Month, 1);
-			var hasta = DateOnly.FromDateTime(desde.AddMonths(1).AddDays(-1));
-			decimal precio = suscripcion.Plan.Precio;
-			if (ClienteId != null)
+            DateTime proximoCobro = suscripcion.ProximoCobro.ToDateTime(TimeOnly.MinValue);
+            DateTime hoy = DateTime.UtcNow;                    
+            DateTime primeroDelMesActual = new DateTime(hoy.Year, hoy.Month, 1);
+
+            DateTime desde = proximoCobro >= hoy ? proximoCobro : primeroDelMesActual;
+            DateTime hasta = desde.AddMonths(1).AddDays(-1);
+
+            decimal precio = suscripcion.Plan.Precio;
+            if (ClienteId != null)
 			{
 				IEnumerable<Tarea> tareas = _contextTarea.GetTareasByCliente((int)ClienteId);
 				if (tareas.Count() == 0)
@@ -42,15 +46,15 @@ namespace LogicaAplicacion.Mensualidades
 				precio = suscripcion.Plan.PrecioConDescuentoNoUso;
 			}
 			}
-			var mensualidad = new Mensualidad
-			{
-				SubscriptionId = suscripcion.Id,
-				PeriodoDesde = DateOnly.FromDateTime(desde),
-				PeriodoHasta = hasta,
-				Estado = MensualidadEstado.Pagada,
-				Precio = precio
-			};
-			suscripcion.PagarMensualidad(mensualidad);
+            var mensualidad = new Mensualidad
+            {
+                SubscriptionId = suscripcion.Id,
+                PeriodoDesde = DateOnly.FromDateTime(desde),
+                PeriodoHasta = DateOnly.FromDateTime(hasta),
+                Estado = MensualidadEstado.Pagada,
+                Precio = precio
+            };
+            suscripcion.PagarMensualidad(mensualidad);
 			_contextMensualidad.Add(mensualidad);
 
 			if (suscripcion.Mensualidades.Count % 12 == 0)

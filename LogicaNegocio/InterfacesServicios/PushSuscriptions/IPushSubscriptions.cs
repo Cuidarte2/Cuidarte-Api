@@ -1,5 +1,4 @@
-﻿
-namespace LogicaNegocio.InterfacesServicios
+﻿namespace LogicaNegocio.InterfacesServicios.PushSuscriptions
 {
     public interface IPushSubscriptions<T>
     {

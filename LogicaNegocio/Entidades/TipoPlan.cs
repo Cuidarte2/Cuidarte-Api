@@ -27,6 +27,17 @@ namespace LogicaNegocio.Entidades
 		public PlanDestino Destino { get; set; }
 
 		public CategoriaPlan categoria { get; set; }
+        
+		public TipoAfiliacion? TipoAfiliacion { get; set; }
+        
+		public RangoEdad? RangoEdad { get; set; }
+        
+		public int? HorasDiarias { get; set; }
+        
+		public ModalidadPlan? Modalidad { get; set; }
+        
+		public string? Descripcion { get; set; }
+
         public bool Eliminado { get; set; }
 
 

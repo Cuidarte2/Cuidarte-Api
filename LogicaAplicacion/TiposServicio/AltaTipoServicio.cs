@@ -1,6 +1,6 @@
 ﻿using LogicaNegocio.Entidades;
 using LogicaNegocio.InterfacesRepocitorio;
-using LogicaNegocio.InterfacesServicios;
+using LogicaNegocio.InterfacesServicios.PushSuscriptions;
 using LogicaNegocio.InterfazServicios;
 
 namespace LogicaAplicacion.TiposServicio

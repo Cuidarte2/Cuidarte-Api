@@ -7,23 +7,30 @@ namespace LogicaAplicacion.Dtos.MapeosDto
 	{
 		public static Suscripcion FromDto(SuscripcionDto sDto)
 		{
-			Suscripcion suscripcion = new Suscripcion(sDto.id, sDto.clienteId,null, sDto.tipoPlanId, sDto.fechaInicio, (DateOnly)sDto.fechaFin);
+			Suscripcion suscripcion = new Suscripcion(sDto.id, sDto.clienteId,null, sDto.fechaInicio, (DateOnly)sDto.fechaFin);
 			return suscripcion;
 		}
 
-		public static SuscripcionDto ToDto(Suscripcion s)
-		{
+        public static SuscripcionDto ToDto(Suscripcion suscripcion)
+        {
+            var planes = suscripcion.Plan == null
+                ? new List<TipoPlanDto>()
+                : new List<TipoPlanDto> { TipoPlanMapper.ToDto(suscripcion.Plan) };
 
-			SuscripcionDto sDto	= new SuscripcionDto(s.Id,s.ClienteId ?? 0, s.EmpresaId ?? 0,
-				s.PlanId,
-				s.FechaInicio,
-				s.ProximoCobro,
-				s.Plan.Precio
-			);
-			return sDto;
-		}
+            return new SuscripcionDto(
+                suscripcion.Id,
+                suscripcion.ClienteId,
+                suscripcion.EmpresaId,
+                suscripcion.FechaInicio,
+                suscripcion.ProximoCobro,
+                suscripcion.Plan?.Precio ?? 0,
+                planes
+            );
+        }
 
-		public static IEnumerable<SuscripcionDto> ToListaDto(IEnumerable<Suscripcion> suscripciones)
+
+
+        public static IEnumerable<SuscripcionDto> ToListaDto(IEnumerable<Suscripcion> suscripciones)
 		{
 			List<SuscripcionDto> aux = new List<SuscripcionDto>();
 			foreach (var suscripcion in suscripciones)

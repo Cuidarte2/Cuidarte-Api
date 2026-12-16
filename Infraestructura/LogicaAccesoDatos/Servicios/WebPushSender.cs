@@ -1,7 +1,7 @@
 ﻿using System.Net;
 using System.Text.Json;
 using LogicaNegocio.InterfacesRepocitorio;
-using LogicaNegocio.InterfacesServicios;
+using LogicaNegocio.InterfacesServicios.PushSuscriptions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using WebPush;

@@ -17,30 +17,18 @@ namespace LogicaAplicacion.Empresas
 			_context = context;
 			_contextTipoPlan = contextTipoPlan;
 		}
-		public EmpresaDto Ejecutar(EmpresaDto obj)
-		{
-			if (obj == null)
-			{
-				throw new ArgumentNullException("El tipo de objeto esta vacio");
-			}
-			if (obj.id <= 0)
-			{
-				throw new ArgumentException("El Id del cliente debe ser mayor a 0");
-			}
-			Empresa empresa = EmpresaMapper.FromDto(obj);
-			TipoPlan tipoPlan = _contextTipoPlan.GetById(obj.TipoPlanId);
-			if (tipoPlan == null)
-			{
-				throw new KeyNotFoundException("El Tipo de plan no existe");
-			}
-			if(tipoPlan.Destino != PlanDestino.Empresa)
-			{
-				throw new ArgumentException("El Tipo de plan no es valido para una empresa");
-			}
-			empresa.Plan = tipoPlan;
-			EmpresaDto empresaDto = EmpresaMapper.ToDto(_context.Update(empresa));
-			return empresaDto;
+        public EmpresaDto Ejecutar(EmpresaDto obj)
+        {
+            if (obj == null)
+                throw new ArgumentNullException(nameof(obj), "El tipo de objeto esta vacio");
+            if (obj.id <= 0)
+                throw new ArgumentException("El Id de la empresa debe ser mayor a 0");
+            Empresa empresa = _context.GetById(obj.id)
+                ?? throw new KeyNotFoundException("La empresa no existe");
 
-		}
-	}
+            empresa.Update(EmpresaMapper.FromDto(obj));
+
+            return EmpresaMapper.ToDto(_context.Update(empresa));
+        }
+    }
 }

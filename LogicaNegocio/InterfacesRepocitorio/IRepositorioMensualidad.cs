@@ -11,5 +11,7 @@ namespace LogicaNegocio.InterfacesRepocitorio
 	public interface IRepositorioMensualidad : IRepositorio<Mensualidad>
 	{
 		public IEnumerable<Mensualidad> GetByCliente(int idCliente);
-	}
+		public IEnumerable<Suscripcion> GetSuscripcionesVencidas(DateOnly hoy);
+
+    }
 }

@@ -23,7 +23,9 @@ using LogicaAplicacion.Usuarios;
 using LogicaNegocio.Entidades;
 using LogicaNegocio.InterfacesRepocitorio;
 using LogicaNegocio.InterfacesServicios;
+using LogicaNegocio.InterfacesServicios.Empresa;
 using LogicaNegocio.InterfacesServicios.Mensualidades;
+using LogicaNegocio.InterfacesServicios.PushSuscriptions;
 using LogicaNegocio.InterfazServicios;
 using LogicaNegocio.ValueObject;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -34,7 +36,6 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
 using WebApi;
-using WebPush;
 namespace ApiCuidarte
 {
     /// <summary>
@@ -200,14 +201,17 @@ namespace ApiCuidarte
             builder.Services.AddScoped<IAlta<EmpresaDto>, AltaEmpresa>();
             builder.Services.AddScoped<IEditar<EmpresaDto>, EditarEmpresa>();
             builder.Services.AddScoped<IEliminar<EmpresaDto>, EliminarEmpresa>();
+            builder.Services.AddScoped<IEmpresaAgregarPlan<TipoPlanDto,EmpresaDto>, EmpresaAgregarPlan>();
+            builder.Services.AddScoped<IEmpresaQuitarPlan<int, EmpresaDto>, EmpresaQuitarPlan>();
 
-			// caso de uso -- Mensualidad  --
-			builder.Services.AddScoped<IObtenerPorCliente<MensualidadDto>, GetAllMensualidad>();
+            // caso de uso -- Mensualidad  --
+            builder.Services.AddScoped<IObtenerPorCliente<MensualidadDto>, GetAllMensualidad>();
 			builder.Services.AddScoped<IPagarMensualidades<SuscripcionDto>, PagarMensualidad>();
 			builder.Services.AddScoped<IImportarMensualidades,ImportarMensualidades>();
+            builder.Services.AddScoped<IObtenerMensualidadesVencidas, ObtenerMensualidadesVencidas>();
 
-			// caso de uso -- FondoPortada  --
-			builder.Services.AddScoped<IAlta<FondoPortadaDto>, AltaFondoPortada>();
+            // caso de uso -- FondoPortada  --
+            builder.Services.AddScoped<IAlta<FondoPortadaDto>, AltaFondoPortada>();
 			builder.Services.AddScoped<IObtener<FondoPortadaDto>, GetFondoPortada>();
             // caso de uso -- NotificacionesPush  --
             builder.Services.AddScoped<IAlta<PushSubscribeDto>, AltaPushSubscriptions>();

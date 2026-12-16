@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace LogicaNegocio.InterfacesServicios
+namespace LogicaNegocio.InterfacesServicios.PushSuscriptions
 {
     public interface IBajaPushSubscription
     {

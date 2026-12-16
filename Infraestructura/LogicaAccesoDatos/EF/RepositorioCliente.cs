@@ -182,5 +182,6 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 				.Where(c => c.ResponsablePagoId.Equals(idResponsable))
 				.Where(c => !c.Eliminado);
 		}
-	}
+
+    }
 }

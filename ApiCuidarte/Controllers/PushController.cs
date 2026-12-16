@@ -1,6 +1,6 @@
 ﻿using LogicaAplicacion.Dtos;
 using LogicaAplicacion.NotificacionesPush;
-using LogicaNegocio.InterfacesServicios;
+using LogicaNegocio.InterfacesServicios.PushSuscriptions;
 using LogicaNegocio.InterfazServicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

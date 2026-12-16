@@ -1,4 +1,5 @@
-﻿using LogicaNegocio.ValueObject;
+﻿using LogicaNegocio.Entidades;
+using LogicaNegocio.ValueObject;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,5 +11,6 @@ namespace LogicaNegocio.InterfacesRepocitorio
     public interface IReporteImportacionGenerator
     {
         byte[] GenerarCsv(ImportarExcelResult resultado);
+        byte[] GenerarCsvVencidas(IEnumerable<Suscripcion> vencidas);
     }   
 }

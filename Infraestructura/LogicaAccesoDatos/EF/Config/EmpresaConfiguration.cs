@@ -15,19 +15,18 @@ namespace Infraestructura.LogicaAccesoDatos.EF.Config
 		{
 			builder.HasKey(e => e.Id);
 
-			builder.HasOne(e => e.Plan)
-				   .WithOne(p => p.Empresa)
-				   .HasForeignKey<Empresa>(e => e.TipoPlanId)
-				   .OnDelete(DeleteBehavior.Restrict);
+            builder.HasMany(e => e.Planes)
+       .WithOne(p => p.Empresa)
+       .HasForeignKey(p => p.EmpresaId)
+       .OnDelete(DeleteBehavior.Restrict);
 
-			builder.HasOne(e => e.Suscripcion)
-	   .WithMany()
-	   .HasForeignKey(e => e.SuscripcionId)
-	   .IsRequired(false)
-	   .OnDelete(DeleteBehavior.SetNull);
+            builder.HasMany(e => e.Suscripciones)
+                  .WithOne(s => s.Empresa)
+                  .HasForeignKey(s => s.EmpresaId)
+                  .IsRequired(false)
+                  .OnDelete(DeleteBehavior.Restrict);
 
-
-			builder.Property(e => e.Nombre)
+            builder.Property(e => e.Nombre)
 				   .IsRequired()
 				   .HasMaxLength(100);
 

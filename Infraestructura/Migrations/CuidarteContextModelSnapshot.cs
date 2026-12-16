@@ -101,15 +101,7 @@ namespace Infraestructura.Migrations
                     b.Property<int?>("SuscripcionId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TipoPlanId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("SuscripcionId");
-
-                    b.HasIndex("TipoPlanId")
-                        .IsUnique();
 
                     b.ToTable("Empresas");
                 });
@@ -264,9 +256,6 @@ namespace Infraestructura.Migrations
                     b.Property<int?>("EmpresaId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("EmpresaId1")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -283,7 +272,7 @@ namespace Infraestructura.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EmpresaId1");
+                    b.HasIndex("EmpresaId");
 
                     b.HasIndex("PlanId");
 
@@ -335,6 +324,9 @@ namespace Infraestructura.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("text");
+
                     b.Property<int>("Destino")
                         .HasColumnType("integer");
 
@@ -342,6 +334,12 @@ namespace Infraestructura.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<int?>("EmpresaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("HorasDiarias")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Modalidad")
                         .HasColumnType("integer");
 
                     b.Property<string>("Nombre")
@@ -355,10 +353,26 @@ namespace Infraestructura.Migrations
                     b.Property<decimal>("PrecioConDescuentoNoUso")
                         .HasColumnType("numeric");
 
+                    b.Property<int?>("RangoEdad")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TipoAfiliacion")
+                        .HasColumnType("integer");
+
                     b.Property<int>("categoria")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TipoAfiliacion", "RangoEdad", "HorasDiarias", "Modalidad")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Plan_Simulador_Generico")
+                        .HasFilter("\"EmpresaId\" IS NULL AND \"TipoAfiliacion\" IS NOT NULL AND NOT \"Eliminado\"");
+
+                    b.HasIndex("EmpresaId", "TipoAfiliacion", "RangoEdad", "HorasDiarias", "Modalidad")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Plan_Simulador_Convenio")
+                        .HasFilter("\"EmpresaId\" IS NOT NULL AND \"TipoAfiliacion\" IS NOT NULL AND NOT \"Eliminado\"");
 
                     b.ToTable("Planes", (string)null);
                 });
@@ -550,17 +564,6 @@ namespace Infraestructura.Migrations
 
             modelBuilder.Entity("LogicaNegocio.Entidades.Empresa", b =>
                 {
-                    b.HasOne("LogicaNegocio.Entidades.Suscripcion", "Suscripcion")
-                        .WithMany()
-                        .HasForeignKey("SuscripcionId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("LogicaNegocio.Entidades.TipoPlan", "Plan")
-                        .WithOne("Empresa")
-                        .HasForeignKey("LogicaNegocio.Entidades.Empresa", "TipoPlanId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.OwnsOne("LogicaNegocio.ValueObject.Telefono", "TelefonoContacto", b1 =>
                         {
                             b1.Property<int>("EmpresaId")
@@ -578,10 +581,6 @@ namespace Infraestructura.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("EmpresaId");
                         });
-
-                    b.Navigation("Plan");
-
-                    b.Navigation("Suscripcion");
 
                     b.Navigation("TelefonoContacto")
                         .IsRequired();
@@ -636,8 +635,9 @@ namespace Infraestructura.Migrations
             modelBuilder.Entity("LogicaNegocio.Entidades.Suscripcion", b =>
                 {
                     b.HasOne("LogicaNegocio.Entidades.Empresa", "Empresa")
-                        .WithMany()
-                        .HasForeignKey("EmpresaId1");
+                        .WithMany("Suscripciones")
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("LogicaNegocio.Entidades.TipoPlan", "Plan")
                         .WithMany("Suscripciones")
@@ -692,6 +692,16 @@ namespace Infraestructura.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("EmpleadoResponsable");
+                });
+
+            modelBuilder.Entity("LogicaNegocio.Entidades.TipoPlan", b =>
+                {
+                    b.HasOne("LogicaNegocio.Entidades.Empresa", "Empresa")
+                        .WithMany("Planes")
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Empresa");
                 });
 
             modelBuilder.Entity("LogicaNegocio.Entidades.Usuario", b =>
@@ -777,6 +787,13 @@ namespace Infraestructura.Migrations
                     b.Navigation("ServiciosExtras");
                 });
 
+            modelBuilder.Entity("LogicaNegocio.Entidades.Empresa", b =>
+                {
+                    b.Navigation("Planes");
+
+                    b.Navigation("Suscripciones");
+                });
+
             modelBuilder.Entity("LogicaNegocio.Entidades.Suscripcion", b =>
                 {
                     b.Navigation("Clientes");
@@ -793,8 +810,6 @@ namespace Infraestructura.Migrations
 
             modelBuilder.Entity("LogicaNegocio.Entidades.TipoPlan", b =>
                 {
-                    b.Navigation("Empresa");
-
                     b.Navigation("Servicios");
 
                     b.Navigation("Suscripciones");

@@ -20,19 +20,20 @@ namespace ApiCuidarte.Controllers
 	{
 		IObtenerPorCliente<MensualidadDto> _getAll;
 		IPagarMensualidades<SuscripcionDto> _pagarMensualidades;
-		private IImportarMensualidades _importarMensualidades;
+		IImportarMensualidades _importarMensualidades;
+		IObtenerMensualidadesVencidas _obtenerVencidas;
 		public MensualidadController
 			(
 			IObtenerPorCliente<MensualidadDto> getAll,
 			IPagarMensualidades<SuscripcionDto> pagarMensualidades,
-			IImportarMensualidades importarMensualidades
+			IImportarMensualidades importarMensualidades,
+			IObtenerMensualidadesVencidas obtenerVencidas
 			)
 		{
 			this._getAll = getAll;
-
 			this._pagarMensualidades = pagarMensualidades;
-			
 			this._importarMensualidades= importarMensualidades;
+			this._obtenerVencidas = obtenerVencidas;
 		}
 
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -165,5 +166,12 @@ namespace ApiCuidarte.Controllers
 					new { message = "Hupps hubo un error, intente nuevamente más tarde" });
 			}
 		}
-	}
+
+        [HttpGet("ExportarVencidas")]
+        public IActionResult ExportarVencidas()
+        {
+            byte[] bytes = _obtenerVencidas.Ejecutar();
+            return File(bytes, "text/csv", $"vencidas_{Reloj.Hoy:yyyyMMdd}.csv");
+        }
+    }
 }

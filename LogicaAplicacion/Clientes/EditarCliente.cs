@@ -48,7 +48,7 @@ namespace LogicaAplicacion.Clientes
 			if (tp.Destino.Equals(PlanDestino.Empresa))
 			{
 				Empresa e = _contextEmpresa.GetById((int)tp.EmpresaId);
-				suscripcion = e.Suscripcion;
+				suscripcion = e.Suscripciones.FirstOrDefault();
 				suscripcion.Clientes.Add(c);
 
 			}
