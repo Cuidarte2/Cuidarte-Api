@@ -1,11 +1,10 @@
 ﻿using Infraestructura.LogicaAccesoDatos.Excepciones;
 using LogicaAplicacion.Dtos.TipoPlanes;
-using LogicaNegocio.Entidades;
 using LogicaNegocio.Excepciones;
-using LogicaNegocio.Excepciones.Usuario;
+using LogicaNegocio.InterfacesServicios;
 using LogicaNegocio.InterfazServicios;
+using LogicaNegocio.ValueObject.TipoPlan;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiCuidarte.Controllers
@@ -20,13 +19,15 @@ namespace ApiCuidarte.Controllers
 		IEliminar<TipoPlanDto> _eliminar;
 		IObtenerTodos<TipoPlanDto> _getAll;
 		IObtener<TipoPlanDto> _obtener;
+        IObtenerTipoPlanGeriocos<TipoPlanDto,PlanDestino> _obtenerTipoPlanGeriocos;
 
-		public TipoPlanController(
+        public TipoPlanController(
 			IAlta<TipoPlanDto> alta,
 			IEditar<TipoPlanDto> editar,
 			IEliminar<TipoPlanDto> eliminar,
 			IObtenerTodos<TipoPlanDto> getAll,
-			IObtener<TipoPlanDto> obtener
+			IObtener<TipoPlanDto> obtener,
+            IObtenerTipoPlanGeriocos<TipoPlanDto,PlanDestino> obtenerTipoPlanGeriocos
 		)
 		{
 			_alta = alta;
@@ -193,5 +194,40 @@ namespace ApiCuidarte.Controllers
 					new { message = "Hupps hubo un error, intente nuevamente más tarde" });
 			}
 		}
-	}
+
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        [HttpGet]
+        [Route("ObtenerGenericos")]
+        public IActionResult ObtenerGenericos(PlanDestino planDestino)
+        {
+            try
+            {
+                IEnumerable<TipoPlanDto> tp = _obtenerTipoPlanGeriocos.Ejecutar(planDestino);
+                if (tp == null || !tp.Any())
+                {
+                    throw new DomainException("No se encontraron usuarios");
+                }
+                return Ok(tp);
+            }
+            catch (DomainException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Unauthorized(new { message = "No autorizado" });
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    new { message = "Hupps hubo un error, intente nuevamente más tarde" });
+            }
+        }
+    }
 }

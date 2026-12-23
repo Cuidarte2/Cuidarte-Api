@@ -28,6 +28,7 @@ using LogicaNegocio.InterfacesServicios.Mensualidades;
 using LogicaNegocio.InterfacesServicios.PushSuscriptions;
 using LogicaNegocio.InterfazServicios;
 using LogicaNegocio.ValueObject;
+using LogicaNegocio.ValueObject.TipoPlan;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -177,6 +178,7 @@ namespace ApiCuidarte
             builder.Services.AddScoped<IObtener<TipoPlanDto>, GetByIdTipoPlan>();
             builder.Services.AddScoped<IEditar<TipoPlanDto>, EditarTipoPlan>();
             builder.Services.AddScoped<IEliminar<TipoPlanDto>, EliminarTipoPlan>();
+            builder.Services.AddScoped<IObtenerTipoPlanGeriocos<TipoPlanDto, PlanDestino?>, GetTipoPlanGenerico>();
 
             // caso de uso -- Clientes --
             builder.Services.AddScoped<IObtenerPaginado<PaginadoResultado<ClienteDto>>, GetAllCliente>();

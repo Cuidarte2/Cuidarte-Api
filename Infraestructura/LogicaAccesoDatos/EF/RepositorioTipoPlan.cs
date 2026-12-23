@@ -1,6 +1,7 @@
 ﻿using LogicaNegocio.Entidades;
 using LogicaNegocio.Excepciones;
 using LogicaNegocio.InterfacesRepocitorio;
+using LogicaNegocio.ValueObject.TipoPlan;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -80,5 +81,20 @@ namespace Infraestructura.LogicaAccesoDatos.EF
 			_context.SaveChanges();
 			return tipoPlan;
 		}
-	}
+        public IEnumerable<TipoPlan> GetGenericos(PlanDestino? destino = null)
+        {
+            var query = _context.TiposPlanes
+                .AsNoTracking()
+                .Include(p => p.Servicios)
+                    .ThenInclude(s => s.tipoServicio)
+                .Where(p => p.EmpresaId == null && !p.Eliminado);
+
+            if (destino.HasValue)
+                query = query.Where(p => p.Destino == destino.Value);
+
+            return query
+                .OrderBy(p => p.Precio)
+                .ToList();
+        }
+    }
 }

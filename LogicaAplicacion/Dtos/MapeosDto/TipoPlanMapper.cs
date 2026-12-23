@@ -12,13 +12,18 @@ namespace LogicaAplicacion.Dtos.MapeosDto
 {
 	public class TipoPlanMapper
 	{
-		public static TipoPlan FromDto(TipoPlanDto tpDto)
-		{
-			TipoPlan plan = new TipoPlan(tpDto.id,tpDto.nombre, tpDto.precio,tpDto.precioConDescuento ,tpDto.destino);
-			return plan;
-		}
-
-		public static TipoPlanDto ToDto(TipoPlan tp)
+        public static TipoPlan FromDto(TipoPlanDto dto)
+        {
+            TipoPlan plan = new TipoPlan(dto.id, dto.nombre, dto.precio, dto.precioConDescuento, dto.destino);
+            plan.categoria = dto.categoria;
+            plan.TipoAfiliacion = dto.tipoAfiliacion;
+            plan.RangoEdad = dto.rangoEdad;
+            plan.HorasDiarias = dto.horasDiarias;
+            plan.Modalidad = dto.modalidad;
+            plan.Descripcion = dto.descripcion;
+            return plan;
+        }
+        public static TipoPlanDto ToDto(TipoPlan tp)
 		{
 			TipoPlanDto tpDto;
 			if (tp.EmpresaId == null || tp.Empresa == null)
